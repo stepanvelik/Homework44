@@ -18,3 +18,8 @@ flagUrl — ссылка на флаг
 3. Перейти на экран "Избранное" и убедиться, что эти страны отображаются.
 4. Закрыть приложение.
 5. Повторить все с 1 шага.
+![Uploading image.png…]()
+![Uploading image.png…]()
+![Uploading image.png…]()
+![Uploading image.png…]()
+![Uploading image.png…]()

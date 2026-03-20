@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.homework4.data.model.Country
 import com.example.homework4.data.repository.CountriesRepository
+import com.example.homework4.detail.CountryDetailUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -22,8 +23,12 @@ class CountriesListViewModel @Inject constructor(
     var state = mutableStateOf<CountriesUiState>(CountriesUiState.Loading)
         private set
 
+    var detailState = mutableStateOf<CountryDetailUiState>(CountryDetailUiState.Loading)
+        private set
+
     private var searchJob: Job? = null
     private var lastQuery: String = ""
+    private var detailJob: Job? = null
 
     val favourites = mutableStateListOf<Country>()
 
@@ -41,6 +46,10 @@ class CountriesListViewModel @Inject constructor(
     }
 
     fun load() {
+        // Отменяем debounce-поиск, чтобы старый searchJob не успел перезаписать state после очистки строки.
+        searchJob?.cancel()
+        lastQuery = ""
+
         viewModelScope.launch {
 
             state.value = CountriesUiState.Loading
@@ -57,7 +66,8 @@ class CountriesListViewModel @Inject constructor(
 
             } catch (e: Exception) {
 
-                state.value = CountriesUiState.Error("Ничего не найдено")
+                state.value =
+                    CountriesUiState.Error("Ошибка загрузки: ${e.message ?: "неизвестная ошибка"}")
 
             }
         }
@@ -89,7 +99,8 @@ class CountriesListViewModel @Inject constructor(
 
             } catch (e: Exception) {
 
-                state.value = CountriesUiState.Error("Ничего не найдено")
+                state.value =
+                    CountriesUiState.Error("Ошибка поиска: ${e.message ?: "неизвестная ошибка"}")
 
             }
         }
@@ -114,6 +125,22 @@ class CountriesListViewModel @Inject constructor(
             } else {
                 repository.addFavourite(country)
                 favourites.add(country)
+            }
+        }
+    }
+
+    fun loadCountryByCode(code: String) {
+        detailJob?.cancel()
+        detailJob = viewModelScope.launch {
+            detailState.value = CountryDetailUiState.Loading
+            try {
+                val country = repository.getCountryByCode(code)
+                detailState.value =
+                    if (country == null) CountryDetailUiState.Empty
+                    else CountryDetailUiState.Success(country)
+            } catch (e: Exception) {
+                detailState.value =
+                    CountryDetailUiState.Error("Не удалось загрузить страну: ${e.message ?: "неизвестная ошибка"}")
             }
         }
     }

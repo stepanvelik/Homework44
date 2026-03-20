@@ -14,4 +14,9 @@ interface CountriesApi {
         @Path("name") name: String
     ): List<CountryDto>
 
+    @GET("alpha/{code}")
+    suspend fun getCountryByCode(
+        @Path("code") code: String
+    ): List<CountryDto>
+
 }

@@ -24,6 +24,11 @@ class CountriesRepository @Inject constructor(
             api.searchCountries(name).map { it.toDomain() }
         }
 
+    suspend fun getCountryByCode(code: String): Country? =
+        withContext(Dispatchers.IO) {
+            api.getCountryByCode(code).firstOrNull()?.toDomain()
+        }
+
     suspend fun getFavourites(): List<Country> =
         withContext(Dispatchers.IO) {
             favouritesDao.getAll().map { it.toCountry() }
